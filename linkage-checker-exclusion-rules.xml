@@ -201,6 +201,17 @@
         <Source><Package name="com.google.common"/></Source>
         <Reason>guava 33.8.0-jre calls Reference.reachabilityFence (Java 9+) behind a runtime availability check; safe on Java 8</Reason>
     </LinkageError>
+    <!-- Conscrypt exclusions - Conscrypt is excluded from dependencies and not used in runtime -->
+    <LinkageError>
+        <Target><Package name="org.conscrypt"/></Target>
+        <Source><Package name="io.netty.handler.ssl"/></Source>
+        <Reason>Optional in netty-handler; ConscryptAlpnSslEngine is only used when Conscrypt is on the classpath</Reason>
+    </LinkageError>
+    <LinkageError>
+        <Target><Package name="org.conscrypt"/></Target>
+        <Source><Package name="io.grpc.netty.shaded.io.netty.handler.ssl"/></Source>
+        <Reason>Optional in the Netty copy bundled in grpc-netty-shaded; ConscryptAlpnSslEngine is only used when Conscrypt is on the classpath</Reason>
+    </LinkageError>
     <!--
     <LinkageError>
         <Target><Package name=""/></Target>
