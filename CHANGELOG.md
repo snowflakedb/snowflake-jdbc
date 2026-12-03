@@ -9,6 +9,7 @@
   
   - Bumped the following dependencies:
     - BouncyCastle to 1.87 from 1.86.
+    - bcpkix-fips to 1.0.13 from 1.0.12.
     - commons-codec to 1.23.0 from 1.19.0.
     - grpc-java to 1.86.0 from 1.85.0.
     - guava to 33.8.0-jre from 33.7.2-jre.
