@@ -71,6 +71,7 @@ public class SFConnectionConfigParser {
       String connectionUrl, Map<String, String> provenance, List<String> deferredMessages)
       throws SnowflakeSQLException {
     Map<String, String> urlParameters = parseAutoConfigJdbcUrlParameters(connectionUrl);
+    AutoConfigRestrictedUrlParameters.rejectIfEnabled(urlParameters);
     String defaultConnectionName = urlParameters.get("connectionName");
     if (isBlank(defaultConnectionName)) {
       defaultConnectionName =

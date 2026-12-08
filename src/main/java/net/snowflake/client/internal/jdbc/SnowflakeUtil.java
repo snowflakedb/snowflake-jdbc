@@ -797,6 +797,14 @@ public class SnowflakeUtil {
       field.setAccessible(true);
       Map<String, String> writableEnv = (Map<String, String>) field.get(env);
       writableEnv.remove(key);
+
+      if (Constants.getOS() == Constants.OS.WINDOWS) {
+        Class<?> pe = Class.forName("java.lang.ProcessEnvironment");
+        Field props = pe.getDeclaredField("theCaseInsensitiveEnvironment");
+        props.setAccessible(true);
+        Map<String, String> writableEnvForGet = (Map<String, String>) props.get(null);
+        writableEnvForGet.remove(key);
+      }
     } catch (Exception e) {
       logger.error(
           "Failed to remove environment variable {}. Exception raised: {}", key, e.getMessage());

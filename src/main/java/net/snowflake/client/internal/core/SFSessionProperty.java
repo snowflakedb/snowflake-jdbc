@@ -309,7 +309,7 @@ public enum SFSessionProperty {
       String oldValue = map.get(conflictingKey);
       if (oldValue != null && !oldValue.equalsIgnoreCase(value)) {
         logger.debug(
-            "For config item '{}' (alias of '{}') the values differ;"
+            "For config item {} (alias of {}) the values differ;"
                 + " the overriding value will be applied.",
             key,
             conflictingKey);
@@ -328,6 +328,11 @@ public enum SFSessionProperty {
         map.put(key, value);
       }
     } else {
+      String oldValue = map.get(key);
+      if (oldValue != null && !oldValue.equals(value)) {
+        logger.debug(
+            "For config item {} the values differ; the overriding value will be applied.", key);
+      }
       String overriddenSource = null;
       if (provenance != null && map.containsKey(key)) {
         overriddenSource = provenance.remove(key);

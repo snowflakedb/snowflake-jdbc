@@ -357,4 +357,41 @@ public class SFSessionPropertyTest {
     props.put(SFSessionProperty.WORKLOAD_IDENTITY_HOST, "ftp://sts.custom.example.com");
     SFSession.checkWorkloadIdentityHostSupported(props);
   }
+
+  @Test
+  public void putResolvingAliasesLogsOverriddenKeyWithoutValues() throws SFException {
+    java.util.logging.Logger jdkLogger =
+        java.util.logging.Logger.getLogger(SFSessionProperty.class.getName());
+    java.util.logging.Level previousLevel = jdkLogger.getLevel();
+    java.util.List<String> messages = new java.util.ArrayList<>();
+    java.util.logging.Handler handler =
+        new java.util.logging.Handler() {
+          @Override
+          public void publish(java.util.logging.LogRecord record) {
+            messages.add(record.getMessage());
+          }
+
+          @Override
+          public void flush() {}
+
+          @Override
+          public void close() {}
+        };
+    jdkLogger.setLevel(java.util.logging.Level.FINE);
+    jdkLogger.addHandler(handler);
+    try {
+      Map<String, String> map = new HashMap<>();
+      map.put("warehouse", "FROM_TOML");
+      SFSessionProperty.putResolvingAliases(map, "warehouse", "FROM_URL", new HashMap<>(), "URL");
+      SFSessionProperty.putResolvingAliases(map, "warehouse", "FROM_URL", new HashMap<>(), "URL");
+    } finally {
+      jdkLogger.removeHandler(handler);
+      jdkLogger.setLevel(previousLevel);
+    }
+
+    assertEquals(1, messages.size());
+    assertTrue(messages.get(0).contains("warehouse"), messages.get(0));
+    assertFalse(messages.get(0).contains("FROM_TOML"));
+    assertFalse(messages.get(0).contains("FROM_URL"));
+  }
 }
