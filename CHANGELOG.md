@@ -15,7 +15,7 @@
     - guava to 33.8.0-jre from 33.7.2-jre.
     - jackson to 2.21.9 from 2.18.12.
     - json-smart to 2.6.1 from 2.5.2.
-    - netty to 4.1.141.Final from 4.1.139.Final.
+    - netty to 4.1.142.Final from 4.1.139.Final.
     - protobuf-java to 4.36.2 from 4.33.5.
 
 - v4.4.1
