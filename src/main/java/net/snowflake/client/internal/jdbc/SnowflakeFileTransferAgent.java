@@ -1,6 +1,7 @@
 package net.snowflake.client.internal.jdbc;
 
 import static net.snowflake.client.internal.core.Constants.NO_SPACE_LEFT_ON_DEVICE_ERR;
+import static net.snowflake.client.internal.jdbc.SnowflakeUtil.convertSystemGetEnvToBooleanValue;
 import static net.snowflake.client.internal.jdbc.SnowflakeUtil.createOwnerOnlyPermissionDir;
 import static net.snowflake.client.internal.jdbc.SnowflakeUtil.isNullOrEmpty;
 import static net.snowflake.client.internal.jdbc.SnowflakeUtil.systemGetProperty;
@@ -85,6 +86,8 @@ import org.apache.commons.io.filefilter.WildcardFileFilter;
 public class SnowflakeFileTransferAgent extends SFBaseFileTransferAgent {
   private static final SFLogger logger =
       SFLoggerFactory.getLogger(SnowflakeFileTransferAgent.class);
+
+  static final String ENABLE_LOCAL_FS_STAGE_ENV = "SNOWFLAKE_ENABLE_LOCAL_FS_STAGE";
 
   private static final ObjectMapper mapper = ObjectMapperFactory.getObjectMapper();
 
@@ -1097,6 +1100,33 @@ public class SnowflakeFileTransferAgent extends SFBaseFileTransferAgent {
   }
 
   /**
+   * LOCAL_FS is a stage type used for testing. It is accepted only when the process environment
+   * sets {@value #ENABLE_LOCAL_FS_STAGE_ENV} to {@code true}. There is no connection property for
+   * this.
+   *
+   * @param stageLocationType stage type returned by the server
+   * @param queryId query ID for error reporting
+   * @param session current session; can be null
+   * @throws SnowflakeSQLException if the stage type is LOCAL_FS and it has not been enabled
+   */
+  private static void verifyLocalFileSystemStageAllowed(
+      String stageLocationType, String queryId, SFSession session) throws SnowflakeSQLException {
+    if (!"LOCAL_FS".equalsIgnoreCase(stageLocationType)) {
+      return;
+    }
+    if (convertSystemGetEnvToBooleanValue(ENABLE_LOCAL_FS_STAGE_ENV, false)) {
+      return;
+    }
+    throw new SnowflakeSQLLoggedException(
+        queryId,
+        session,
+        ErrorCode.FILE_TRANSFER_ERROR,
+        "LOCAL_FS stages are disabled. Set the "
+            + ENABLE_LOCAL_FS_STAGE_ENV
+            + " environment variable to true to allow them.");
+  }
+
+  /**
    * Construct Stage Info object from JsonNode.
    *
    * @param jsonNode JsonNode to use serialize into StageInfo Object
@@ -1112,6 +1142,8 @@ public class SnowflakeFileTransferAgent extends SFBaseFileTransferAgent {
 
     String stageLocationType =
         jsonNode.path("data").path("stageInfo").path("locationType").asText();
+
+    verifyLocalFileSystemStageAllowed(stageLocationType, queryId, session);
 
     String stageRegion = null;
     if (!jsonNode.path("data").path("stageInfo").path("region").isMissingNode()) {

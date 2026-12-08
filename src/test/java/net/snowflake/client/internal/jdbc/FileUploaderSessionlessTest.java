@@ -348,8 +348,44 @@ public class FileUploaderSessionlessTest extends FileUploaderPrep {
         assertThrows(
             SnowflakeSQLException.class,
             () -> SnowflakeFileTransferAgent.getFileTransferMetadatas(modifiedNode));
-    assertEquals((long) ErrorCode.INTERNAL_ERROR.getMessageCode(), err.getErrorCode());
-    assertTrue(err.getMessage().contains("JDBC driver internal error: This API only supports"));
+    assertLocalFileSystemStageRejected(err);
+  }
+
+  @Test
+  public void shouldRejectLocalFileSystemStageWithoutSession() {
+    JsonNode localFsNode = createLocalFileSystemStageNode("local/stage/");
+    SnowflakeSQLException err =
+        assertThrows(
+            SnowflakeSQLException.class,
+            () -> SnowflakeFileTransferAgent.getStageInfo(localFsNode, null));
+    assertLocalFileSystemStageRejected(err);
+  }
+
+  @Test
+  public void shouldRejectLowercaseLocalFileSystemStageWithoutSession() {
+    JsonNode localFsNode = createLocalFileSystemStageNode("local/stage/");
+    ((ObjectNode) localFsNode.path("data").path("stageInfo")).put("locationType", "local_fs");
+    SnowflakeSQLException err =
+        assertThrows(
+            SnowflakeSQLException.class,
+            () -> SnowflakeFileTransferAgent.getStageInfo(localFsNode, null));
+    assertLocalFileSystemStageRejected(err);
+  }
+
+  private static JsonNode createLocalFileSystemStageNode(String location) {
+    JsonNode node = exampleS3JsonNode.deepCopy();
+    ObjectNode stageInfo = (ObjectNode) node.path("data").path("stageInfo");
+    stageInfo.put("locationType", "LOCAL_FS");
+    stageInfo.put("location", location);
+    return node;
+  }
+
+  private static void assertLocalFileSystemStageRejected(SnowflakeSQLException err) {
+    assertEquals((long) ErrorCode.FILE_TRANSFER_ERROR.getMessageCode(), err.getErrorCode());
+    assertEquals(ErrorCode.FILE_TRANSFER_ERROR.getSqlState(), err.getSQLState());
+    assertTrue(
+        err.getMessage().contains(SnowflakeFileTransferAgent.ENABLE_LOCAL_FS_STAGE_ENV),
+        "unexpected message: " + err.getMessage());
   }
 
   @Test
