@@ -1,6 +1,9 @@
 #### For all official JDBC Release Notes please refer to https://docs.snowflake.com/en/release-notes/clients-drivers/jdbc
 
 # Changelog
+- v4.4.3-SNAPSHOT
+  - 
+
 - v4.4.2
   - Added the `SNOWFLAKE_JDBC_RESTRICT_AUTO_URL_OVERRIDES` environment variable and `net.snowflake.jdbc.restrict_auto_url_overrides` system property, which make a `jdbc:snowflake:auto` URL reject parameters such as `host`, `authenticator` and `proxyHost`.
   - Upload GHA coverage reports to Dedicated Codecov (`snowflake.codecov.io`) from Jenkins snowos instead of uploading from GitHub-hosted runners (SNOW-4248610).
