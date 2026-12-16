@@ -751,6 +751,14 @@
                       </excludes>
                     </filter>
                     <filter>
+                      <!-- zstd-jni 1.6.0 ships JDK 22 FFM classes under META-INF/versions/22 in its unrelocated namespace.
+                           The driver uses the JNI path, so drop them to pass the shaded-content check. -->
+                      <artifact>com.github.luben:zstd-jni</artifact>
+                      <excludes>
+                        <exclude>META-INF/versions/22/com/github/luben/**</exclude>
+                      </excludes>
+                    </filter>
+                    <filter>
                       <artifact>org.apache.arrow:arrow-vector</artifact>
                       <excludes>
                         <!-- codegen directory is used to generate java code for arrow vector package. Excludes them since we only need class file -->
@@ -1177,6 +1185,14 @@
                       <artifact>org.conscrypt:conscrypt-openjdk-uber</artifact>
                       <excludes>
                         <exclude>**</exclude>
+                      </excludes>
+                    </filter>
+                    <filter>
+                      <!-- zstd-jni 1.6.0 ships JDK 22 FFM classes under META-INF/versions/22 in its unrelocated namespace.
+                           The driver uses the JNI path, so drop them to pass the shaded-content check. -->
+                      <artifact>com.github.luben:zstd-jni</artifact>
+                      <excludes>
+                        <exclude>META-INF/versions/22/com/github/luben/**</exclude>
                       </excludes>
                     </filter>
                     <filter>

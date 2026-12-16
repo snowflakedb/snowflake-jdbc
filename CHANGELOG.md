@@ -2,7 +2,9 @@
 
 # Changelog
 - v4.4.3-SNAPSHOT
-  - 
+
+  - Bumped the following dependencies:
+    - zstd-jni to 1.6.0-2 from 1.5.7-16.
 
 - v4.4.2
   - Added the `SNOWFLAKE_JDBC_RESTRICT_AUTO_URL_OVERRIDES` environment variable and `net.snowflake.jdbc.restrict_auto_url_overrides` system property, which make a `jdbc:snowflake:auto` URL reject parameters such as `host`, `authenticator` and `proxyHost`.
