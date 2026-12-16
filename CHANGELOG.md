@@ -4,6 +4,7 @@
 - v4.4.3-SNAPSHOT
 
   - Bumped the following dependencies:
+    - jackson to 2.21.10 from 2.21.9.
     - zstd-jni to 1.6.0-2 from 1.5.7-16.
 
 - v4.4.2
