@@ -853,7 +853,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
         destFolder.mkdirs();
         String destFolderCanonicalPath = destFolder.getCanonicalPath();
         String destFolderCanonicalPathWithSeparator = destFolderCanonicalPath + File.separator;
-        statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
         statement.execute("CREATE OR REPLACE STAGE " + stageName);
         assertTrue(
             statement.execute("PUT file://" + sourceFilePath + " @" + stageName),
@@ -950,8 +949,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
           copyContentFrom(largeTempFile2, largeTempFile);
         }
 
-        statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
-
         // create a stage to put the file in
         statement.execute("CREATE OR REPLACE STAGE largefile_stage");
         assertTrue(
@@ -1037,8 +1034,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
           Statement statement = connection.createStatement()) {
         String stageName = "overwrite_stage_" + SnowflakeUtil.randomAlphaNumeric(10);
         try {
-          statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
-
           // create a stage to put the file in
           statement.execute("CREATE OR REPLACE STAGE " + stageName);
           assertTrue(
@@ -1104,7 +1099,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
         try {
           // load file test
           // create a unique data file name by using current timestamp in millis
-          statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
           // test external table load
           statement.execute("CREATE OR REPLACE TABLE testLoadToLocalFS(a number)");
 
@@ -2770,7 +2764,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
           String destFolderCanonicalPath = destFolder.getCanonicalPath();
           String destFolderCanonicalPathWithSeparator = destFolderCanonicalPath + File.separator;
 
-          statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
           statement.execute("CREATE OR REPLACE STAGE " + stageName);
 
           assertTrue(
@@ -2928,7 +2921,6 @@ public class SnowflakeDriverIT extends BaseJDBCTest {
           String destFolderCanonicalPath = destFolder.getCanonicalPath();
           String destFolderCanonicalPathWithSeparator = destFolderCanonicalPath + File.separator;
 
-          statement.execute("alter session set ENABLE_GCP_PUT_EXCEPTION_FOR_OLD_DRIVERS=false");
           statement.execute(
               "CREATE OR REPLACE STAGE " + stageName + " encryption=(TYPE='SNOWFLAKE_SSE')");
 
